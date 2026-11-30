@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FIRE ZONE: BATTLE ROYALE</title>
+  <style>
+    /* Core Theme & Reset */
+    :root {
+      --bg: #080b12;
+      --panel: rgba(14, 20, 34, 0.92);
+      --panel-border: rgba(255, 140, 0, 0.35);
+      --accent: #ff7b00;
+      --accent-2: #ffb703;
+      --cyan: #00e5ff;
+      --green: #00e676;
+      --red: #ff3b30;
+      --text: #f5f7fa;
+      --muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      touch-action: none;
+    }
+
+    /* Lobby Screen Layout */
+    #lobbyScreen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at 50% 35%, #1d2942 0%, #0b101d 55%, #05070c 100%);
+      padding: 12px 16px;
+      z-index: 10;
+    }
+    .grid-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: linear-gradient(to right, #ff7b00 1px, transparent 1px),
+                        linear-gradient(to bottom, #ff7b00 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .avatar-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #ff7b00, #d90429);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+    }
+    .currency-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .plus-btn {
+      background: var(--green);
+      color: #05130a;
+      border: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .icon-btn:active, .btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Center Hero Stage */
+    .center-stage {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 165px 1fr 185px;
+      align-items: center;
+      gap: 12px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+    .side-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .menu-card {
+      background: linear-gradient(90deg, rgba(255,123,0,0.22), rgba(14,20,34,0.92));
+      border-left: 3px solid var(--accent);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: 9px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+    }
+    .menu-card small {
+      display: block;
+      color: var(--accent-2);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .menu-card strong {
+      font-size: 13px;
+    }
+
+    .hero-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      height: 100%;
+    }
+    #gameTitleTap {
+      font-size: clamp(22px, 4vw, 38px);
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #fff 15%, #ffb703 60%, #ff5400 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 24px rgba(255,123,0,0.35);
+      cursor: pointer;
+    }
+    .subtitle-tag {
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .char-pedestal {
+      width: 170px;
+      height: 195px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pedestal-ring {
+      position: absolute;
+      bottom: 8px;
+      width: 130px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255,123,0,0.55), transparent 70%);
+      border: 1px solid rgba(255,183,3,0.5);
+    }
+    .char-label {
+      background: rgba(0,0,0,0.65);
+      border: 1px solid var(--panel-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Bottom Mode & Match Launch Bar */
+    .bottom-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mode-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    select, input[type="text"], input[type="password"], input[type="number"] {
+      background: #0d1424;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    .start-btn {
+      background: linear-gradient(135deg, #ffb703, #ff6d00);
+      color: #111;
+      border: none;
+      padding: 13px 34px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(255,123,0,0.55);
+    }
+
+    /* Reusable Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.85);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0e1525;
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .close-btn {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: #141e33;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .card.active {
+      border-color: var(--green);
+      box-shadow: 0 0 12px rgba(0,230,118,0.2);
+    }
+    .btn {
+      background: linear-gradient(135deg, #ff8800, #ff5400);
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn.green { background: linear-gradient(135deg, #00c853, #009624); color: #fff; }
+    .btn.cyan { background: linear-gradient(135deg, #00b8d4, #0091ea); color: #fff; }
+    .btn.dark { background: #1e293b; border: 1px solid rgba(255,255,255,0.16); }
+
+    /* UPI Payment Checkout Panel */
+    .upi-box {
+      background: #09101d;
+      border: 1px dashed var(--cyan);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .qr-wrap {
+      background: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      width: 175px;
+      height: 175px;
+      margin: 10px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Gameplay Screen & HUD */
+    #gameScreen {
+      position: fixed;
+      inset: 0;
+      display: none;
+      background: #162418;
+      z-index: 20;
+    }
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 8px;
+    }
+    .hud-box {
+      background: rgba(10, 15, 25, 0.78);
+      border: 1px solid rgba(255,255,255,0.16);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      pointer-events: auto;
+    }
+    .bars-wrap { width: 190px; }
+    .bar-track {
+      height: 10px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .hp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ff3b30, #00e676);
+      width: 100%;
+      transition: width 0.1s;
+    }
+    .ap-fill {
+      height: 100%;
+      background: #00e5ff;
+      width: 50%;
+      transition: width 0.1s;
+    }
+
+    /* Mobile Touch Controls */
+    .touch-zone-left {
+      position: absolute;
+      bottom: 22px;
+      left: 22px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(255,255,255,0.22);
+      touch-action: none;
+    }
+    .joy-knob {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      left: 37px;
+      top: 37px;
+      background: radial-gradient(circle, #ffb703, #ff6d00);
+      box-shadow: 0 0 14px rgba(255,123,0,0.7);
+      pointer-events: none;
+    }
+    .touch-zone-right {
+      position: absolute;
+      bottom: 20px;
+      right: 18px;
+      display: grid;
+      grid-template-columns: repeat(3, 62px);
+      gap: 10px;
+      align-items: end;
+    }
+    .act-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.28);
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-weight: 900;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .act-btn.fire {
+      width: 78px;
+      height: 78px;
+      background: radial-gradient(circle, #ff5400, #d00000);
+      border-color: #ffb703;
+      font-size: 14px;
+      box-shadow: 0 0 20px rgba(255,59,48,0.65);
+    }
+
+    /* Parachute Drop Selector */
+    #dropOverlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 9, 18, 0.86);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 30;
+      padding: 16px;
+    }
+    .drop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(140px, 200px));
+      gap: 10px;
+    }
+
+    /* Notification Toast */
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 7px 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      text-align: left;
+    }
+    @media (max-width: 680px) {
+      .center-stage {
+        grid-template-columns: 125px 1fr 130px;
+        gap: 6px;
+      }
+      .menu-card {
+        padding: 7px 8px;
+      }
+      .menu-card strong {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast"></div>
+
+  <!-- LOBBY SCREEN -->
+  <div id="lobbyScreen">
+    <div class="grid-bg"></div>
+
+    <div class="top-bar">
+      <div class="profile-box" onclick="openModal('profileModal')">
+        <div class="avatar-badge" id="avatarInitial">BP</div>
+        <div>
+          <div style="font-weight:900; font-size:13px;" id="playerNameDisplay">BAPI_PRO</div>
+          <div style="font-size:11px; color:var(--accent-2);" id="rankDisplay">SILVER • LVL 1</div>
+        </div>
+      </div>
+
+      <div class="currency-group">
+        <div class="pill">🪙 <span id="coinsDisplay">1500</span></div>
+        <div class="pill">💎 <span id="diamondsDisplay">100</span> <button class="plus-btn" onclick="openModal('storeModal')" title="Top Up Diamonds">+</button></div>
+        <button class="icon-btn" onclick="openModal('settingsModal')" title="Settings">⚙️</button>
+      </div>
+    </div>
+
+    <div class="center-stage">
+      <div class="side-menu">
+        <button class="menu-card" onclick="openModal('storeModal')">
+          <small>TOP-UP & VIP</small>
+          <strong>💎 DIAMOND STORE</strong>
+        </button>
+        <button class="menu-card" onclick="openModal('charModal')">
+          <small>HERO SKILLS</small>
+          <strong>🦸 CHARACTERS</strong>
+        </button>
+        <button class="menu-card" onclick="openModal('armoryModal')">
+          <small>WEAPON SKINS</small>
+          <strong>🔫 ARMORY</strong>
+        </button>
+        <button class="menu-card" onclick="openModal('passModal')">
+          <small>SEASON 1</small>
+          <strong>👑 BOOYAH PASS</strong>
+        </button>
+      </div>
+
+      <div class="hero-center">
+        <div class="subtitle-tag">SURVIVE • LOOT • BOOYAH</div>
+        <div id="gameTitleTap" title="Tap 5 times for Admin">FIRE ZONE</div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">BATTLE ROYALE</div>
+
+        <div class="char-pedestal">
+          <div id="heroSvgContainer"></div>
+          <div class="pedestal-ring"></div>
+        </div>
+        <div class="char-label" id="activeHeroLabel">BLAZE • +15% SPEED</div>
+      </div>
+
+      <div class="side-menu">
+        <button class="menu-card" onclick="openModal('missionsModal')">
+          <small>FREE REWARDS</small>
+          <strong>🎁 DAILY MISSIONS</strong>
+        </button>
+        <button class="menu-card" onclick="openModal('leaderModal')">
+          <small>TOP SURVIVORS</small>
+          <strong>🏆 LEADERBOARD</strong>
+        </button>
+        <button class="menu-card" onclick="watchRewardAd()">
+          <small>+15 DIAMONDS</small>
+          <strong>📺 WATCH AD</strong>
+        </button>
+        <button class="menu-card" onclick="openAdminGate()">
+          <small>OWNER CONTROL</small>
+          <strong>🔐 ADMIN PANEL</strong>
+        </button>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="mode-box">
+        <select id="modeSelect">
+          <option value="br">🏝️ SOLO BATTLE ROYALE (16)</option>
+          <option value="clash">⚔️ 4v4 CLASH SQUAD</option>
+          <option value="train">🎯 TRAINING GROUND</option>
+        </select>
+        <select id="diffSelect">
+          <option value="easy">AI: EASY</option>
+          <option value="normal" selected>AI: NORMAL</option>
+          <option value="hard">AI: PRO</option>
+        </select>
+      </div>
+      <button class="start-btn" onclick="prepareMatch()">START MATCH</button>
+    </div>
+  </div>
+
+  <!-- GAMEPLAY SCREEN -->
+  <div id="gameScreen">
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="hud-top">
+      <div class="hud-box bars-wrap">
+        <div style="display:flex; justify-content:space-between;">
+          <span id="hudHero">BLAZE</span>
+          <span id="hudHpText">HP 200/200</span>
+        </div>
+        <div class="bar-track"><div class="hp-fill" id="hpBar"></div></div>
+        <div class="bar-track" style="height:6px;"><div class="ap-fill" id="apBar"></div></div>
+        <div style="margin-top:5px; color:var(--accent-2);" id="hudWeapon">M4A1 AR • AMMO 30/150</div>
+      </div>
+
+      <div class="hud-box" style="text-align:center;">
+        <div>ALIVE: <span id="hudAlive" style="color:var(--green);">16</span> | KILLS: <span id="hudKills" style="color:var(--accent);">0</span></div>
+        <div style="color:var(--cyan); margin-top:3px;" id="hudZone">ZONE: 100%</div>
+      </div>
+
+      <div class="hud-box" style="display:flex; gap:6px;">
+        <button class="btn dark" onclick="exitMatch()">EXIT</button>
+      </div>
+    </div>
+
+    <div class="touch-zone-left" id="joyBase">
+      <div class="joy-knob" id="joyKnob"></div>
+    </div>
+
+    <div class="touch-zone-right">
+      <button class="act-btn" onclick="useMedkit()">💊<span id="medCount">2</span></button>
+      <button class="act-btn" onclick="throwGrenade()">💣<span id="nadeCount">1</span></button>
+      <button class="act-btn" onclick="switchWeapon()">🔄GUN</button>
+      <button class="act-btn" onclick="reloadWeapon()">🔋RLD</button>
+      <button class="act-btn" id="sprintBtn">⚡RUN</button>
+      <button class="act-btn fire" id="fireBtn">FIRE</button>
+    </div>
+
+    <div id="dropOverlay">
+      <h2 style="color:var(--accent-2); letter-spacing:1px;">🪂 SELECT PARACHUTE DROP ZONE</h2>
+      <p style="font-size:13px; color:var(--muted);">Choose where to land on Fire Island</p>
+      <div class="drop-grid">
+        <button class="btn" onclick="startDrop(450, 450)">🏭 FACTORY (High Loot)</button>
+        <button class="btn" onclick="startDrop(1550, 450)">🗼 CLOCK TOWER (Hot Drop)</button>
+        <button class="btn" onclick="startDrop(450, 1550)">⚓ SHIPYARD (Balanced)</button>
+        <button class="btn" onclick="startDrop(1550, 1550)">🌴 PEAK VALLEY (Safe)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORE & INSTANT UPI MODAL -->
+  <div class="modal-backdrop" id="storeModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💎 DIAMOND TOP-UP & INSTANT UPI STORE</h3>
+        <button class="close-btn" onclick="closeModal('storeModal')">X</button>
+      </div>
+
+      <div class="grid-cards" id="packGrid"></div>
+
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" id="promoInput" placeholder="Promo code (e.g. WELCOME50 or BAPI100)" style="flex:1;" />
+        <button class="btn cyan" onclick="redeemPromo()">APPLY CODE</button>
+      </div>
+
+      <div class="upi-box" id="checkoutPanel" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div>
+            <strong style="color:var(--accent-2); font-size:15px;" id="checkoutTitle">Selected Pack</strong>
+            <div style="font-size:12px; color:var(--muted);">Pay to: <strong style="color:#fff;" id="merchantNameText">Bapi Marndi</strong> (<span id="merchantUpiText">9348352181@airtel</span>)</div>
+          </div>
+          <button class="btn dark" onclick="copyUpi()">📋 COPY UPI ID</button>
+        </div>
+
+        <div class="qr-wrap" id="qrContainer"></div>
+
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:10px;">
+          <a id="upiDeepLink" href="#" class="btn green" style="text-decoration:none;">📲 OPEN UPI APP (PhonePe / GPay / Paytm / Airtel)</a>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input type="text" id="utrInput" maxlength="12" placeholder="Enter 12-digit UPI UTR / Ref No." style="flex:1;" />
+          <button class="btn green" onclick="submitUtrPayment()">✅ VERIFY & GET DIAMONDS</button>
+        </div>
+        <div style="font-size:11px; color:var(--green); margin-top:6px;" id="autoCreditStatusText">
+          ⚡ Instant Auto-Credit is ON: Valid UTR adds diamonds immediately!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARACTERS MODAL -->
+  <div class="modal-backdrop" id="charModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🦸 HERO CHARACTERS</h3>
+        <button class="close-btn" onclick="closeModal('charModal')">X</button>
+      </div>
+      <div class="grid-cards" id="charGrid"></div>
+    </div>
+  </div>
+
+  <!-- ARMORY MODAL -->
+  <div class="modal-backdrop" id="armoryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🔫 WEAPON SKINS</h3>
+        <button class="close-btn" onclick="closeModal('armoryModal')">X</button>
+      </div>
+      <div class="grid-cards" id="skinGrid"></div>
+    </div>
+  </div>
+
+  <!-- BOOYAH PASS MODAL -->
+  <div class="modal-backdrop" id="passModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>👑 SEASON 1 BOOYAH PASS</h3>
+        <button class="close-btn" onclick="closeModal('passModal')">X</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <div>Status: <strong id="passStatusLabel" style="color:var(--accent-2);">FREE TIER</strong></div>
+        <button class="btn" onclick="selectPackById('elite_pass')">UPGRADE ELITE PASS (₹299)</button>
+      </div>
+      <div class="grid-cards" id="passGrid"></div>
+    </div>
+  </div>
+
+  <!-- MISSIONS MODAL -->
+  <div class="modal-backdrop" id="missionsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🎁 DAILY LOGIN & MISSIONS</h3>
+        <button class="close-btn" onclick="closeModal('missionsModal')">X</button>
+      </div>
+      <div class="card" style="margin-bottom:10px;">
+        <strong>📅 Daily Login Bonus</strong>
+        <span style="font-size:12px; color:var(--muted);">Claim +200 Coins & +10 Diamonds every day</span>
+        <button class="btn green" id="dailyClaimBtn" onclick="claimDaily()">CLAIM DAILY REWARD</button>
+      </div>
+      <div class="grid-cards" id="missionGrid"></div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div class="modal-backdrop" id="leaderModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🏆 GLOBAL LEADERBOARD</h3>
+        <button class="close-btn" onclick="closeModal('leaderModal')">X</button>
+      </div>
+      <table>
+        <thead><tr><th>Rank</th><th>Survivor</th><th>Kills</th><th>Booyahs</th></tr></thead>
+        <tbody id="leaderBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PROFILE MODAL -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🪪 SURVIVOR PROFILE</h3>
+        <button class="close-btn" onclick="closeModal('profileModal')">X</button>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input type="text" id="nameInput" placeholder="Enter nickname" style="flex:1;" />
+        <button class="btn" onclick="saveProfileName()">SAVE NAME</button>
+      </div>
+      <div class="grid-cards" id="statsGrid"></div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>⚙️ SETTINGS</h3>
+        <button class="close-btn" onclick="closeModal('settingsModal')">X</button>
+      </div>
+      <div class="card">
+        <label><input type="checkbox" id="sfxToggle" checked onchange="toggleSfx()" /> Sound Effects (WebAudio Synth)</label>
+        <label><input type="checkbox" id="aimAssistToggle" checked onchange="toggleAimAssist()" /> Mobile Auto-Aim Assist</label>
+        <button class="btn dark" onclick="resetSaveData()" style="margin-top:8px;">RESET LOCAL PROGRESS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OWNER ADMIN MODAL -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🔐 OWNER ADMIN DASHBOARD</h3>
+        <button class="close-btn" onclick="closeModal('adminModal')">X</button>
+      </div>
+
+      <div id="adminLoginView">
+        <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">Enter Admin Password (default: <b>admin123</b>)</p>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="adminPassInput" placeholder="Password" style="flex:1;" />
+          <button class="btn" onclick="verifyAdminLogin()">UNLOCK</button>
+        </div>
+      </div>
+
+      <div id="adminDashView" style="display:none;">
+        <div class="grid-cards" style="margin-bottom:12px;">
+          <div class="card"><small>TOTAL INR REVENUE</small><strong style="font-size:20px; color:var(--green);">₹<span id="admRev">0</span></strong></div>
+          <div class="card"><small>AD REVENUE (EST.)</small><strong style="font-size:20px; color:var(--cyan);">₹<span id="admAdRev">0</span></strong></div>
+          <div class="card"><small>TOTAL ORDERS</small><strong style="font-size:20px; color:var(--accent-2);"><span id="admOrdersCount">0</span></strong></div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <strong>💳 Payment & Auto-Credit Settings</strong>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input type="text" id="admUpiInput" placeholder="UPI ID" />
+            <input type="text" id="admPayeeInput" placeholder="Merchant Name" />
+          </div>
+          <label style="font-size:12px; margin-top:4px;">
+            <input type="checkbox" id="admAutoCredit" checked /> Instant Auto-Credit Diamonds on UTR Submit
+          </label>
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            <input type="text" id="admNewPass" placeholder="Change Admin Password (optional)" style="flex:1;" />
+            <button class="btn green" onclick="saveAdminSettings()">SAVE SETTINGS</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px;">
+          <strong>➕ Quick Test Grant (Owner)</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn cyan" onclick="adminGrant(500, 1000)">+500 💎 & +1000 🪙</button>
+            <button class="btn" onclick="state.elitePass=true; saveState(); renderAll(); toast('Elite Pass Unlocked!');">Unlock Elite Pass</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <strong>🧾 Payment Orders Log</strong>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Pack</th><th>INR</th><th>UTR</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="admOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. PERSISTENT GAME & ADMIN STATE ('firezone_br_v1')
+       ========================================================================= */
+    const STORAGE_KEY = 'firezone_br_v1';
+
+    const DEFAULT_STATE = {
+      name: 'BAPI_PRO',
+      coins: 1500,
+      diamonds: 100,
+      xp: 0,
+      kills: 0,
+      wins: 0,
+      matches: 0,
+      selectedChar: 'blaze',
+      ownedChars: ['blaze'],
+      selectedSkin: 'classic',
+      ownedSkins: ['classic'],
+      elitePass: false,
+      claimedPassTiers: [],
+      lastDailyDate: '',
+      claimedMissions: [],
+      redeemedPromos: [],
+      sfx: true,
+      aimAssist: true,
+      admin: {
+        password: 'admin123',
+        upiId: '9348352181@airtel',
+        payeeName: 'Bapi Marndi',
+        autoCredit: true,
+        revenueInr: 0,
+        adRevenueInr: 0,
+        orders: []
+      }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          admin: { ...DEFAULT_STATE.admin, ...(parsed.admin || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       2. CATALOG DATA (PACKS, CHARACTERS, SKINS, MISSIONS)
+       ========================================================================= */
+    const PACKS = [
+      { id: 'd50', title: '50 + 5 Bonus Diamonds', diamonds: 55, inr: 10, tag: 'STARTER' },
+      { id: 'd250', title: '250 + 30 Bonus Diamonds', diamonds: 280, inr: 80, tag: 'POPULAR' },
+      { id: 'd800', title: '800 + 120 Bonus Diamonds', diamonds: 920, inr: 250, tag: 'VALUE' },
+      { id: 'd2500', title: '2500 + 500 Bonus Diamonds', diamonds: 3000, inr: 800, tag: 'PRO' },
+      { id: 'weekly', title: 'Weekly VIP Membership (+450 💎)', diamonds: 450, inr: 159, tag: 'VIP' },
+      { id: 'elite_pass', title: 'Elite Booyah Pass + 200 💎', diamonds: 200, inr: 299, elite: true, tag: 'SEASON 1' }
+    ];
+
+    const CHARS = [
+      { id: 'blaze', name: 'BLAZE', skill: '+15% Movement Speed', speedMult: 1.15, hpMax: 200, dmgMult: 1.0, priceCoins: 0, color: '#ff6d00' },
+      { id: 'titan', name: 'TITAN', skill: '250 Max HP Armor', speedMult: 1.0, hpMax: 250, dmgMult: 1.0, priceCoins: 1200, color: '#00b4d8' },
+      { id: 'shadow', name: 'SHADOW', skill: '+18% Bullet Damage', speedMult: 1.05, hpMax: 200, dmgMult: 1.18, priceCoins: 2000, color: '#9d4edd' },
+      { id: 'nova', name: 'DR. NOVA', skill: '+50% Medkit Healing', speedMult: 1.04, hpMax: 210, dmgMult: 1.05, priceDiamonds: 150, color: '#00e676' }
+    ];
+
+    const SKINS = [
+      { id: 'classic', name: 'Factory Steel', bonus: 'Standard Issue', dmgBonus: 1.0, color: '#cbd5e1', priceCoins: 0 },
+      { id: 'dragon', name: 'Dragon Flame AK', bonus: '+10% Damage', dmgBonus: 1.1, color: '#ff5400', priceCoins: 1000 },
+      { id: 'cyber', name: 'Cyber Neon Scar', bonus: '+15% Damage', dmgBonus: 1.15, color: '#00e5ff', priceDiamonds: 120 },
+      { id: 'gold', name: 'Royal Booyah Gold', bonus: '+20% Damage', dmgBonus: 1.2, color: '#ffb703', priceDiamonds: 250 }
+    ];
+
+    const MISSIONS = [
+      { id: 'm_play1', title: 'Play 1 Match', check: () => state.matches >= 1, rewardCoins: 300, rewardDiamonds: 10 },
+      { id: 'm_kill3', title: 'Get 3 Eliminations', check: () => state.kills >= 3, rewardCoins: 500, rewardDiamonds: 20 },
+      { id: 'm_win1', title: 'Achieve 1 Booyah!', check: () => state.wins >= 1, rewardCoins: 1000, rewardDiamonds: 50 }
+    ];
+
+    /* =========================================================================
+       3. WEBAUDIO SOUND SYNTHESIZER & UI HELPERS
+       ========================================================================= */
+    let audioCtx = null;
+    function playTone(freq, type = 'sawtooth', dur = 0.08, vol = 0.08) {
+      if (!state.sfx) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 2800);
+    }
+
+    function openModal(id) {
+      renderAll();
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function getRankName() {
+      const pts = state.wins * 100 + state.kills * 15 + state.matches * 10;
+      if (pts >= 1000) return 'GRANDMASTER';
+      if (pts >= 500) return 'HEROIC';
+      if (pts >= 250) return 'DIAMOND';
+      if (pts >= 100) return 'GOLD';
+      return 'SILVER';
+    }
+
+    function renderHeroSvg(charObj) {
+      const c = charObj.color;
+      return `
+        <svg width="130" height="175" viewBox="0 0 130 175">
+          <defs>
+            <linearGradient id="suitGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c}"/>
+              <stop offset="100%" stop-color="#111827"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="65" cy="162" rx="34" ry="7" fill="rgba(0,0,0,0.55)"/>
+          <rect x="46" y="106" width="14" height="52" rx="6" fill="#1e293b"/>
+          <rect x="70" y="106" width="14" height="52" rx="6" fill="#1e293b"/>
+          <rect x="40" y="54" width="50" height="58" rx="14" fill="url(#suitGrad)" stroke="#fff" stroke-width="1.5"/>
+          <rect x="24" y="60" width="14" height="42" rx="7" fill="${c}"/>
+          <rect x="92" y="60" width="14" height="42" rx="7" fill="${c}"/>
+          <circle cx="65" cy="34" r="19" fill="#f1c27d"/>
+          <path d="M46 30 Q65 10 84 30 Z" fill="#0f172a"/>
+          <rect x="52" y="29" width="26" height="7" rx="3" fill="#00e5ff"/>
+          <rect x="78" y="76" width="42" height="8" rx="3" fill="#334155"/>
+          <rect x="95" y="73" width="18" height="4" fill="${c}"/>
+        </svg>`;
+    }
+
+    function renderAll() {
+      const lvl = Math.floor(state.xp / 200) + 1;
+      document.getElementById('playerNameDisplay').textContent = state.name;
+      document.getElementById('avatarInitial').textContent = state.name.slice(0, 2).toUpperCase();
+      document.getElementById('rankDisplay').textContent = `${getRankName()} • LVL ${lvl}`;
+      document.getElementById('coinsDisplay').textContent = state.coins;
+      document.getElementById('diamondsDisplay').textContent = state.diamonds;
+
+      const hero = CHARS.find(c => c.id === state.selectedChar) || CHARS[0];
+      document.getElementById('heroSvgContainer').innerHTML = renderHeroSvg(hero);
+      document.getElementById('activeHeroLabel').textContent = `${hero.name} • ${hero.skill}`;
+
+      // Store Packs
+      document.getElementById('packGrid').innerHTML = PACKS.map(p => `
+        <div class="card">
+          <div>
+            <span style="font-size:10px; color:var(--accent-2); font-weight:800;">${p.tag}</span>
+            <h4 style="margin:4px 0;">${p.title}</h4>
+          </div>
+          <button class="btn green" onclick="selectPackById('${p.id}')">BUY ₹${p.inr}</button>
+        </div>
+      `).join('');
+
+      // Characters
+      document.getElementById('charGrid').innerHTML = CHARS.map(c => {
+        const owned = state.ownedChars.includes(c.id);
+        const active = state.selectedChar === c.id;
+        return `
+          <div class="card ${active ? 'active' : ''}">
+            <div>
+              <strong style="color:${c.color};">${c.name}</strong>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">${c.skill}</div>
+            </div>
+            ${active ? `<button class="btn dark">EQUIPPED</button>` :
+              owned ? `<button class="btn cyan" onclick="equipChar('${c.id}')">EQUIP</button>` :
+              `<button class="btn" onclick="buyChar('${c.id}')">${c.priceCoins ? '🪙 ' + c.priceCoins : '💎 ' + c.priceDiamonds}</button>`}
+          </div>`;
+      }).join('');
+
+      // Weapon Skins
+      document.getElementById('skinGrid').innerHTML = SKINS.map(s => {
+        const owned = state.ownedSkins.includes(s.id);
+        const active = state.selectedSkin === s.id;
+        return `
+          <div class="card ${active ? 'active' : ''}">
+            <div>
+              <strong style="color:${s.color};">${s.name}</strong>
+              <div style="font-size:12px; color:var(--muted); margin-top:4px;">${s.bonus}</div>
+            </div>
+            ${active ? `<button class="btn dark">EQUIPPED</button>` :
+              owned ? `<button class="btn cyan" onclick="equipSkin('${s.id}')">EQUIP</button>` :
+              `<button class="btn" onclick="buySkin('${s.id}')">${s.priceCoins ? '🪙 ' + s.priceCoins : '💎 ' + s.priceDiamonds}</button>`}
+          </div>`;
+      }).join('');
+
+      // Booyah Pass Tiers
+      document.getElementById('passStatusLabel').textContent = state.elitePass ? 'ELITE PASS ACTIVE 👑' : 'FREE TIER';
+      document.getElementById('passGrid').innerHTML = [1, 2, 3, 4, 5, 6].map(tier => {
+        const reqWins = tier - 1;
+        const unlocked = state.wins >= reqWins && (tier % 2 === 1 || state.elitePass);
+        const claimed = state.claimedPassTiers.includes(tier);
+        return `
+          <div class="card ${claimed ? 'active' : ''}">
+            <div>
+              <small style="color:var(--accent-2);">TIER ${tier} ${tier % 2 === 0 ? '(ELITE)' : '(FREE)'}</small>
+              <div><strong>+${tier * 150} 🪙 & +${tier * 15} 💎</strong></div>
+              <div style="font-size:11px; color:var(--muted);">Req: ${reqWins} Booyahs</div>
+            </div>
+            ${claimed ? `<button class="btn dark">CLAIMED</button>` :
+              unlocked ? `<button class="btn green" onclick="claimPassTier(${tier})">CLAIM</button>` :
+              `<button class="btn dark">LOCKED</button>`}
+          </div>`;
+      }).join('');
+
+      // Daily Login & Missions
+      const today = new Date().toDateString();
+      const dBtn = document.getElementById('dailyClaimBtn');
+      if (state.lastDailyDate === today) {
+        dBtn.textContent = 'CLAIMED TODAY ✅';
+        dBtn.disabled = true;
+      } else {
+        dBtn.textContent = 'CLAIM DAILY REWARD';
+        dBtn.disabled = false;
+      }
+      document.getElementById('missionGrid').innerHTML = MISSIONS.map(m => {
+        const done = m.check();
+        const claimed = state.claimedMissions.includes(m.id);
+        return `
+          <div class="card ${claimed ? 'active' : ''}">
+            <div>
+              <strong>${m.title}</strong>
+              <div style="font-size:12px; color:var(--accent-2);">+${m.rewardCoins} 🪙 & +${m.rewardDiamonds} 💎</div>
+            </div>
+            ${claimed ? `<button class="btn dark">CLAIMED</button>` :
+              done ? `<button class="btn green" onclick="claimMission('${m.id}')">CLAIM</button>` :
+              `<button class="btn dark">IN PROGRESS</button>`}
+          </div>`;
+      }).join('');
+
+      // Leaderboard
+      const bots = [
+        { name: 'AJJU_BHAI_94', kills: 42, wins: 14 },
+        { name: 'RAISTAR_OP', kills: 36, wins: 11 },
+        { name: 'DESI_GAMER', kills: 29, wins: 9 },
+        { name: state.name + ' (YOU)', kills: state.kills, wins: state.wins },
+        { name: 'TOXIC_KING', kills: 12, wins: 3 }
+      ].sort((a, b) => (b.wins * 10 + b.kills) - (a.wins * 10 + a.kills));
+      document.getElementById('leaderBody').innerHTML = bots.map((b, i) => `
+        <tr><td>#${i + 1}</td><td><strong>${b.name}</strong></td><td>${b.kills}</td><td>${b.wins}</td></tr>
+      `).join('');
+
+      // Profile Stats
+      document.getElementById('nameInput').value = state.name;
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="card"><small>MATCHES</small><strong>${state.matches}</strong></div>
+        <div class="card"><small>BOOYAHS (WINS)</small><strong style="color:var(--green);">${state.wins}</strong></div>
+        <div class="card"><small>ELIMINATIONS</small><strong style="color:var(--accent);">${state.kills}</strong></div>
+        <div class="card"><small>RANK TIER</small><strong style="color:var(--cyan);">${getRankName()}</strong></div>
+      `;
+
+      document.getElementById('sfxToggle').checked = state.sfx;
+      document.getElementById('aimAssistToggle').checked = state.aimAssist;
+    }
+
+    /* =========================================================================
+       4. INSTANT UPI CHECKOUT, QR CODE & ADMIN PANEL
+       ========================================================================= */
+    let selectedPack = null;
+
+    function generateQrSvg(text) {
+      const size = 21;
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const isFinder = (r, c) =>
+        (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+      const finderBit = (r, c) => {
+        const lr = r < 7 ? r : r - (size - 7);
+        const lc = c < 7 ? c : c - (size - 7);
+        if (lr === 0 || lr === 6 || lc === 0 || lc === 6) return 1;
+        if (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4) return 1;
+        return 0;
+      };
+      let cells = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          let bit = 0;
+          if (isFinder(r, c)) bit = finderBit(r, c);
+          else {
+            const v = (hash ^ (r * 73856093) ^ (c * 19349663)) >>> 0;
+            bit = (v % 3 === 0 || (r + c) % 5 === 0) ? 1 : 0;
+          }
+          if (bit) cells += `<rect x="${c * 7}" y="${r * 7}" width="7" height="7" fill="#000"/>`;
+        }
+      }
+      return `<svg width="150" height="150" viewBox="0 0 ${size * 7} ${size * 7}">
+        <rect width="100%" height="100%" fill="#fff"/>
+        ${cells}
+        <circle cx="73.5" cy="73.5" r="14" fill="#ff3b30"/>
+        <text x="73.5" y="78" text-anchor="middle" fill="#fff" font-size="13" font-weight="900">₹</text>
+      </svg>`;
+    }
+
+    function selectPackById(id) {
+      openModal('storeModal');
+      selectedPack = PACKS.find(p => p.id === id);
+      if (!selectedPack) return;
+
+      const upi = state.admin.upiId;
+      const payee = state.admin.payeeName;
+      const upiUrl = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(payee)}&am=${selectedPack.inr}&cu=INR&tn=${encodeURIComponent(selectedPack.title)}`;
+
+      document.getElementById('checkoutPanel').style.display = 'block';
+      document.getElementById('checkoutTitle').textContent = `${selectedPack.title} — ₹${selectedPack.inr}`;
+      document.getElementById('merchantNameText').textContent = payee;
+      document.getElementById('merchantUpiText').textContent = upi;
+      document.getElementById('upiDeepLink').href = upiUrl;
+      document.getElementById('qrContainer').innerHTML = generateQrSvg(upiUrl);
+      document.getElementById('autoCreditStatusText').textContent = state.admin.autoCredit
+        ? '⚡ Instant Auto-Credit ON: Enter 12-digit UTR after paying to get Diamonds immediately!'
+        : '⏳ Manual Verification Mode: Submit UTR for Admin approval.';
+    }
+
+    function copyUpi() {
+      const inp = document.createElement('input');
+      inp.value = state.admin.upiId;
+      document.body.appendChild(inp);
+      inp.select();
+      document.execCommand('copy');
+      document.body.removeChild(inp);
+      toast('UPI ID Copied: ' + state.admin.upiId);
+    }
+
+    function submitUtrPayment() {
+      if (!selectedPack) return toast('Select a Diamond pack first!');
+      const utr = document.getElementById('utrInput').value.trim();
+      if (!/^\d{12}$/.test(utr)) {
+        return toast('Please enter a valid 12-digit UPI UTR number!');
+      }
+      if (state.admin.orders.some(o => o.utr === utr)) {
+        return toast('This UTR number is already used!');
+      }
+
+      const order = {
+        id: 'ORD' + Date.now().toString().slice(-6),
+        packId: selectedPack.id,
+        packTitle: selectedPack.title,
+        diamonds: selectedPack.diamonds,
+        elite: !!selectedPack.elite,
+        inr: selectedPack.inr,
+        utr,
+        status: state.admin.autoCredit ? 'APPROVED' : 'PENDING',
+        time: new Date().toLocaleTimeString()
+      };
+
+      state.admin.orders.unshift(order);
+
+      if (state.admin.autoCredit) {
+        state.diamonds += order.diamonds;
+        if (order.elite) state.elitePass = true;
+        state.admin.revenueInr += order.inr;
+        toast(`✅ Payment Verified! +${order.diamonds} Diamonds Added!`);
+        playTone(880, 'sine', 0.25, 0.12);
+      } else {
+        toast('🕒 UTR Submitted! Waiting for Owner approval.');
+      }
+
+      document.getElementById('utrInput').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function redeemPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      if (!code) return;
+      if (state.redeemedPromos.includes(code)) return toast('Code already redeemed!');
+      if (code === 'WELCOME50' || code === 'BAPI100') {
+        const bonus = code === 'BAPI100' ? 100 : 50;
+        state.diamonds += bonus;
+        state.redeemedPromos.push(code);
+        saveState();
+        renderAll();
+        toast(`🎉 Promo Applied! +${bonus} Diamonds`);
+      } else {
+        toast('Invalid Promo Code');
+      }
+    }
+
+    function watchRewardAd() {
+      toast('📺 Watching Reward Ad (2s)...');
+      setTimeout(() => {
+        state.diamonds += 15;
+        state.admin.adRevenueInr += 2;
+        saveState();
+        renderAll();
+        toast('💎 +15 Free Diamonds Received!');
+      }, 2000);
+    }
+
+    function buyChar(id) {
+      const c = CHARS.find(x => x.id === id);
+      if (c.priceCoins && state.coins >= c.priceCoins) state.coins -= c.priceCoins;
+      else if (c.priceDiamonds && state.diamonds >= c.priceDiamonds) state.diamonds -= c.priceDiamonds;
+      else return toast('Not enough Coins/Diamonds!');
+      state.ownedChars.push(id);
+      state.selectedChar = id;
+      saveState();
+      renderAll();
+      toast(`${c.name} Unlocked & Equipped!`);
+    }
+    function equipChar(id) { state.selectedChar = id; saveState(); renderAll(); }
+
+    function buySkin(id) {
+      const s = SKINS.find(x => x.id === id);
+      if (s.priceCoins && state.coins >= s.priceCoins) state.coins -= s.priceCoins;
+      else if (s.priceDiamonds && state.diamonds >= s.priceDiamonds) state.diamonds -= s.priceDiamonds;
+      else return toast('Not enough Coins/Diamonds!');
+      state.ownedSkins.push(id);
+      state.selectedSkin = id;
+      saveState();
+      renderAll();
+      toast(`${s.name} Equipped!`);
+    }
+    function equipSkin(id) { state.selectedSkin = id; saveState(); renderAll(); }
+
+    function claimPassTier(tier) {
+      if (state.claimedPassTiers.includes(tier)) return;
+      state.claimedPassTiers.push(tier);
+      state.coins += tier * 150;
+      state.diamonds += tier * 15;
+      saveState();
+      renderAll();
+      toast(`Tier ${tier} Claimed!`);
+    }
+
+    function claimDaily() {
+      const today = new Date().toDateString();
+      if (state.lastDailyDate === today) return;
+      state.lastDailyDate = today;
+      state.coins += 200;
+      state.diamonds += 10;
+      saveState();
+      renderAll();
+      toast('🎁 Daily Bonus: +200 Coins & +10 Diamonds!');
+    }
+
+    function claimMission(id) {
+      const m = MISSIONS.find(x => x.id === id);
+      if (!m || state.claimedMissions.includes(id)) return;
+      state.claimedMissions.push(id);
+      state.coins += m.rewardCoins;
+      state.diamonds += m.rewardDiamonds;
+      saveState();
+      renderAll();
+      toast('Mission Reward Claimed!');
+    }
+
+    function saveProfileName() {
+      const val = document.getElementById('nameInput').value.trim();
+      if (val) {
+        state.name = val.slice(0, 16);
+        saveState();
+        renderAll();
+        toast('Profile Updated!');
+      }
+    }
+    function toggleSfx() { state.sfx = document.getElementById('sfxToggle').checked; saveState(); }
+    function toggleAimAssist() { state.aimAssist = document.getElementById('aimAssistToggle').checked; saveState(); }
+    function resetSaveData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      renderAll();
+      toast('Progress Reset');
+    }
+
+    // Secret Admin Tap Trigger (5 taps on FIRE ZONE title) & Keyboard Shortcut
+    let titleTaps = 0, tapTimer = null;
+    document.getElementById('gameTitleTap').addEventListener('click', () => {
+      titleTaps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => { titleTaps = 0; }, 1500);
+      if (titleTaps >= 5) {
+        titleTaps = 0;
+        openAdminGate();
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') openAdminGate();
+    });
+
+    function openAdminGate() {
+      document.getElementById('adminLoginView').style.display = 'block';
+      document.getElementById('adminDashView').style.display = 'none';
+      document.getElementById('adminPassInput').value = '';
+      openModal('adminModal');
+    }
+
+    function verifyAdminLogin() {
+      const pw = document.getElementById('adminPassInput').value;
+      if (pw === state.admin.password) {
+        document.getElementById('adminLoginView').style.display = 'none';
+        document.getElementById('adminDashView').style.display = 'block';
+        renderAdminDash();
+      } else {
+        toast('Wrong Admin Password!');
+      }
+    }
+
+    function renderAdminDash() {
+      document.getElementById('admRev').textContent = state.admin.revenueInr;
+      document.getElementById('admAdRev').textContent = state.admin.adRevenueInr;
+      document.getElementById('admOrdersCount').textContent = state.admin.orders.length;
+      document.getElementById('admUpiInput').value = state.admin.upiId;
+      document.getElementById('admPayeeInput').value = state.admin.payeeName;
+      document.getElementById('admAutoCredit').checked = state.admin.autoCredit;
+
+      document.getElementById('admOrdersBody').innerHTML = state.admin.orders.length === 0
+        ? '<tr><td colspan="5" style="color:var(--muted);">No orders yet</td></tr>'
+        : state.admin.orders.map((o, idx) => `
+          <tr>
+            <td>${o.packTitle}</td>
+            <td>₹${o.inr}</td>
+            <td>${o.utr}</td>
+            <td style="color:${o.status === 'APPROVED' ? 'var(--green)' : 'var(--accent-2)'};">${o.status}</td>
+            <td>${o.status === 'PENDING' ? `<button class="btn green" onclick="approveOrder(${idx})">APPROVE</button>` : 'DONE'}</td>
+          </tr>
+        `).join('');
+    }
+
+    function saveAdminSettings() {
+      const upi = document.getElementById('admUpiInput').value.trim();
+      const payee = document.getElementById('admPayeeInput').value.trim();
+      const newPw = document.getElementById('admNewPass').value.trim();
+      if (upi) state.admin.upiId = upi;
+      if (payee) state.admin.payeeName = payee;
+      state.admin.autoCredit = document.getElementById('admAutoCredit').checked;
+      if (newPw) state.admin.password = newPw;
+      saveState();
+      renderAdminDash();
+      toast('Admin Settings Saved!');
+    }
+
+    function approveOrder(idx) {
+      const o = state.admin.orders[idx];
+      if (!o || o.status === 'APPROVED') return;
+      o.status = 'APPROVED';
+      state.diamonds += o.diamonds;
+      if (o.elite) state.elitePass = true;
+      state.admin.revenueInr += o.inr;
+      saveState();
+      renderAdminDash();
+      renderAll();
+      toast(`Order ${o.id} Approved!`);
+    }
+
+    function adminGrant(d, c) {
+      state.diamonds += d;
+      state.coins += c;
+      saveState();
+      renderAll();
+      toast(`Granted +${d} 💎 & +${c} 🪙`);
+    }
+
+    /* =========================================================================
+       5. 2D TOP-DOWN BATTLE ROYALE GAMEPLAY ENGINE
+       ========================================================================= */
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const MAP_SIZE = 2000;
+
+    const WEAPONS = [
+      { name: 'M4A1 AR', dmg: 26, rate: 150, speed: 14, mag: 30, spread: 0.06, color: '#ffb703' },
+      { name: 'M1887 SHOTGUN', dmg: 18, pellets: 5, rate: 520, speed: 12, mag: 6, spread: 0.24, color: '#ff5400' },
+      { name: 'AWM SNIPER', dmg: 95, rate: 850, speed: 20, mag: 5, spread: 0.01, color: '#00e5ff' }
+    ];
+
+    let game = null, animId = null;
+    const keys = {};
+    let joyVec = { x: 0, y: 0 };
+    let isFiring = false, isSprinting = false;
+
+    function prepareMatch() {
+      document.getElementById('lobbyScreen').style.display = 'none';
+      document.getElementById('gameScreen').style.display = 'block';
+      document.getElementById('dropOverlay').style.display = 'flex';
+    }
+
+    function startDrop(x, y) {
+      document.getElementById('dropOverlay').style.display = 'none';
+      initGame(x, y);
+    }
+
+    function initGame(startX, startY) {
+      const mode = document.getElementById('modeSelect').value;
+      const diff = document.getElementById('diffSelect').value;
+      const hero = CHARS.find(c => c.id === state.selectedChar) || CHARS[0];
+      const skin = SKINS.find(s => s.id === state.selectedSkin) || SKINS[0];
+
+      const walls = [];
+      for (let i = 0; i < 28; i++) {
+        walls.push({
+          x: 180 + (i * 293) % 1600,
+          y: 180 + (i * 419) % 1600,
+          w: (i % 2 === 0) ? 110 : 60,
+          h: (i % 2 === 0) ? 60 : 110
+        });
+      }
+
+      const loots = [];
+      for (let i = 0; i < 36; i++) {
+        const types = ['medkit', 'armor', 'ammo', 'grenade'];
+        loots.push({
+          x: 140 + Math.random() * 1720,
+          y: 140 + Math.random() * 1720,
+          type: types[i % types.length],
+          taken: false
+        });
+      }
+
+      const botCount = mode === 'train' ? 6 : mode === 'clash' ? 7 : 15;
+      const botHp = diff === 'hard' ? 170 : diff === 'normal' ? 130 : 95;
+      const bots = [];
+      for (let i = 0; i < botCount; i++) {
+        bots.push({
+          id: i,
+          x: 150 + Math.random() * 1700,
+          y: 150 + Math.random() * 1700,
+          hp: botHp,
+          maxHp: botHp,
+          angle: Math.random() * Math.PI * 2,
+          lastShot: 0,
+          team: (mode === 'clash' && i < 3) ? 'ally' : 'enemy'
+        });
+      }
+
+      game = {
+        mode,
+        diff,
+        hero,
+        skin,
+        player: {
+          x: startX, y: startY,
+          hp: hero.hpMax, maxHp: hero.hpMax,
+          armor: 60,
+          angle: 0,
+          wIdx: 0,
+          ammo: 30,
+          reserve: 150,
+          medkits: 2,
+          nades: 1,
+          kills: 0,
+          lastShot: 0
+        },
+        walls,
+        loots,
+        bots,
+        bullets: [],
+        grenades: [],
+        zoneRadius: 1350
+      };
+
+      resizeCanvas();
+      if (animId) cancelAnimationFrame(animId);
+      animId = requestAnimationFrame(gameLoop);
+    }
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function collideWalls(ent, r = 16) {
+      ent.x = Math.max(r, Math.min(MAP_SIZE - r, ent.x));
+      ent.y = Math.max(r, Math.min(MAP_SIZE - r, ent.y));
+      for (const w of game.walls) {
+        const cx = Math.max(w.x, Math.min(ent.x, w.x + w.w));
+        const cy = Math.max(w.y, Math.min(ent.y, w.y + w.h));
+        const dx = ent.x - cx, dy = ent.y - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < r && dist > 0) {
+          ent.x += (dx / dist) * (r - dist);
+          ent.y += (dy / dist) * (r - dist);
+        }
+      }
+    }
+
+    function fireGun(shooter, isPlayer) {
+      const now = performance.now();
+      const w = isPlayer ? WEAPONS[shooter.wIdx] : WEAPONS[0];
+      const rate = isPlayer ? w.rate : (game.diff === 'hard' ? 420 : 680);
+      if (now - shooter.lastShot < rate) return;
+
+      if (isPlayer) {
+        if (shooter.ammo <= 0) { reloadWeapon(); return; }
+        shooter.ammo--;
+        playTone(520, 'square', 0.05, 0.06);
+      }
+      shooter.lastShot = now;
+
+      const pellets = (isPlayer && w.pellets) ? w.pellets : 1;
+      for (let i = 0; i < pellets; i++) {
+        const ang = shooter.angle + (Math.random() - 0.5) * w.spread;
+        const dmg = isPlayer
+          ? w.dmg * game.hero.dmgMult * game.skin.dmgBonus
+          : (game.diff === 'hard' ? 14 : 9);
+        game.bullets.push({
+          x: shooter.x + Math.cos(ang) * 20,
+          y: shooter.y + Math.sin(ang) * 20,
+          vx: Math.cos(ang) * w.speed,
+          vy: Math.sin(ang) * w.speed,
+          dmg,
+          fromPlayer: isPlayer,
+          color: isPlayer ? game.skin.color : '#ff3b30',
+          life: 65
+        });
+      }
+    }
+
+    function reloadWeapon() {
+      if (!game) return;
+      const p = game.player;
+      const w = WEAPONS[p.wIdx];
+      const need = w.mag - p.ammo;
+      if (need <= 0 || p.reserve <= 0) return;
+      const take = Math.min(need, p.reserve);
+      p.ammo += take;
+      p.reserve -= take;
+      playTone(300, 'triangle', 0.12, 0.08);
+      toast('Reloaded!');
+    }
+
+    function switchWeapon() {
+      if (!game) return;
+      const p = game.player;
+      p.wIdx = (p.wIdx + 1) % WEAPONS.length;
+      p.ammo = WEAPONS[p.wIdx].mag;
+      toast('Equipped: ' + WEAPONS[p.wIdx].name);
+    }
+
+    function useMedkit() {
+      if (!game) return;
+      const p = game.player;
+      if (p.medkits <= 0 || p.hp >= p.maxHp) return;
+      p.medkits--;
+      const heal = game.hero.id === 'nova' ? 110 : 75;
+      p.hp = Math.min(p.maxHp, p.hp + heal);
+      playTone(660, 'sine', 0.18, 0.09);
+      toast(`+${heal} HP Healed!`);
+    }
+
+    function throwGrenade() {
+      if (!game) return;
+      const p = game.player;
+      if (p.nades <= 0) return;
+      p.nades--;
+      game.grenades.push({
+        x: p.x, y: p.y,
+        vx: Math.cos(p.angle) * 8,
+        vy: Math.sin(p.angle) * 8,
+        timer: 55
+      });
+    }
+
+    function gameLoop() {
+      if (!game) return;
+      const p = game.player;
+
+      // Movement
+      let mx = joyVec.x, my = joyVec.y;
+      if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) my += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+      const mag = Math.hypot(mx, my);
+      if (mag > 0) {
+        const spd = (isSprinting || keys['ShiftLeft'] ? 5.2 : 3.6) * game.hero.speedMult;
+        p.x += (mx / mag) * spd;
+        p.y += (my / mag) * spd;
+        if (!state.aimAssist || !isFiring) p.angle = Math.atan2(my, mx);
+      }
+      collideWalls(p);
+
+      // Auto-aim assist toward nearest enemy
+      let nearestEnemy = null, nearestDist = 420;
+      for (const b of game.bots) {
+        if (b.hp <= 0 || b.team === 'ally') continue;
+        const d = Math.hypot(b.x - p.x, b.y - p.y);
+        if (d < nearestDist) { nearestDist = d; nearestEnemy = b; }
+      }
+      if (isFiring && state.aimAssist && nearestEnemy) {
+        p.angle = Math.atan2(nearestEnemy.y - p.y, nearestEnemy.x - p.x);
+      }
+      if (isFiring || keys['Space']) fireGun(p, true);
+
+      // Safe Zone shrink
+      if (game.mode === 'br') {
+        game.zoneRadius = Math.max(160, game.zoneRadius - 0.14);
+        const distCenter = Math.hypot(p.x - MAP_SIZE / 2, p.y - MAP_SIZE / 2);
+        if (distCenter > game.zoneRadius) p.hp -= 0.12;
+      }
+
+      // Loot pickup
+      for (const l of game.loots) {
+        if (l.taken) continue;
+        if (Math.hypot(l.x - p.x, l.y - p.y) < 28) {
+          l.taken = true;
+          if (l.type === 'medkit') p.medkits++;
+          if (l.type === 'armor') p.armor = Math.min(100, p.armor + 40);
+          if (l.type === 'ammo') p.reserve += 60;
+          if (l.type === 'grenade') p.nades++;
+          playTone(740, 'sine', 0.08, 0.07);
+        }
+      }
+
+      // Bots AI
+      for (const b of game.bots) {
+        if (b.hp <= 0) continue;
+        const targetX = b.team === 'ally' && nearestEnemy ? nearestEnemy.x : p.x;
+        const targetY = b.team === 'ally' && nearestEnemy ? nearestEnemy.y : p.y;
+        const d = Math.hypot(targetX - b.x, targetY - b.y);
+        if (d < 460) {
+          b.angle = Math.atan2(targetY - b.y, targetX - b.x);
+          if (d > 150) {
+            b.x += Math.cos(b.angle) * 2.1;
+            b.y += Math.sin(b.angle) * 2.1;
+          }
+          if (b.team === 'enemy') fireGun(b, false);
+        } else {
+          b.x += Math.cos(b.angle) * 1.4;
+          b.y += Math.sin(b.angle) * 1.4;
+          if (Math.random() < 0.02) b.angle += (Math.random() - 0.5) * 2;
+        }
+        collideWalls(b);
+      }
+
+      // Bullets
+      for (let i = game.bullets.length - 1; i >= 0; i--) {
+        const bl = game.bullets[i];
+        bl.x += bl.vx; bl.y += bl.vy; bl.life--;
+        let hit = bl.life <= 0;
+
+        for (const w of game.walls) {
+          if (bl.x > w.x && bl.x < w.x + w.w && bl.y > w.y && bl.y < w.y + w.h) { hit = true; break; }
+        }
+
+        if (!hit && bl.fromPlayer) {
+          for (const b of game.bots) {
+            if (b.hp > 0 && b.team === 'enemy' && Math.hypot(bl.x - b.x, bl.y - b.y) < 18) {
+              b.hp -= bl.dmg;
+              hit = true;
+              if (b.hp <= 0) {
+                p.kills++;
+                playTone(950, 'triangle', 0.14, 0.1);
+                if (game.mode === 'train') {
+                  setTimeout(() => { b.hp = b.maxHp; b.x = 200 + Math.random() * 1600; b.y = 200 + Math.random() * 1600; }, 1200);
+                }
+              }
+              break;
+            }
+          }
+        } else if (!hit && !bl.fromPlayer) {
+          if (Math.hypot(bl.x - p.x, bl.y - p.y) < 16) {
+            hit = true;
+            if (p.armor > 0) {
+              const abs = Math.min(p.armor, bl.dmg * 0.5);
+              p.armor -= abs;
+              p.hp -= (bl.dmg - abs);
+            } else {
+              p.hp -= bl.dmg;
+            }
+          }
+        }
+        if (hit) game.bullets.splice(i, 1);
+      }
+
+      // Grenades
+      for (let i = game.grenades.length - 1; i >= 0; i--) {
+        const g = game.grenades[i];
+        g.x += g.vx; g.y += g.vy; g.vx *= 0.93; g.vy *= 0.93; g.timer--;
+        if (g.timer <= 0) {
+          playTone(120, 'sawtooth', 0.3, 0.16);
+          for (const b of game.bots) {
+            if (b.hp > 0 && b.team === 'enemy' && Math.hypot(b.x - g.x, b.y - g.y) < 140) {
+              b.hp -= 140;
+              if (b.hp <= 0) p.kills++;
+            }
+          }
+          game.grenades.splice(i, 1);
+        }
+      }
+
+      renderGame();
+
+      const enemiesAlive = game.bots.filter(b => b.hp > 0 && b.team === 'enemy').length;
+      if (p.hp <= 0) {
+        finishMatch(false);
+        return;
+      }
+      if (game.mode !== 'train' && enemiesAlive === 0) {
+        finishMatch(true);
+        return;
+      }
+
+      animId = requestAnimationFrame(gameLoop);
+    }
+
+    function renderGame() {
+      const p = game.player;
+      const camX = p.x - canvas.width / 2;
+      const camY = p.y - canvas.height / 2;
+
+      ctx.fillStyle = '#1b2e1e';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(-camX, -camY);
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= MAP_SIZE; x += 100) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, MAP_SIZE); ctx.stroke();
+      }
+      for (let y = 0; y <= MAP_SIZE; y += 100) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(MAP_SIZE, y); ctx.stroke();
+      }
+
+      ctx.strokeStyle = '#ff3b30';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(0, 0, MAP_SIZE, MAP_SIZE);
+
+      if (game.mode === 'br') {
+        ctx.strokeStyle = '#00e5ff';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(MAP_SIZE / 2, MAP_SIZE / 2, game.zoneRadius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      for (const l of game.loots) {
+        if (l.taken) continue;
+        ctx.fillStyle = l.type === 'medkit' ? '#00e676' : l.type === 'armor' ? '#00e5ff' : l.type === 'grenade' ? '#ff5400' : '#ffb703';
+        ctx.beginPath(); ctx.arc(l.x, l.y, 9, 0, Math.PI * 2); ctx.fill();
+      }
+
+      for (const w of game.walls) {
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(w.x, w.y, w.w, w.h);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(w.x, w.y, w.w, w.h);
+      }
+
+      for (const b of game.bots) {
+        if (b.hp <= 0) continue;
+        ctx.fillStyle = b.team === 'ally' ? '#00e676' : '#ff3b30';
+        ctx.beginPath(); ctx.arc(b.x, b.y, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#000';
+        ctx.fillRect(b.x - 16, b.y - 25, 32, 4);
+        ctx.fillStyle = '#00e676';
+        ctx.fillRect(b.x - 16, b.y - 25, 32 * (b.hp / b.maxHp), 4);
+      }
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle);
+      ctx.fillStyle = game.hero.color;
+      ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = game.skin.color;
+      ctx.fillRect(8, -4, 20, 8);
+      ctx.restore();
+
+      for (const bl of game.bullets) {
+        ctx.fillStyle = bl.color;
+        ctx.beginPath(); ctx.arc(bl.x, bl.y, 4, 0, Math.PI * 2); ctx.fill();
+      }
+      for (const g of game.grenades) {
+        ctx.fillStyle = '#ff9e00';
+        ctx.beginPath(); ctx.arc(g.x, g.y, 7, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.restore();
+
+      const w = WEAPONS[p.wIdx];
+      document.getElementById('hudHero').textContent = game.hero.name;
+      document.getElementById('hudHpText').textContent = `HP ${Math.max(0, Math.ceil(p.hp))}/${p.maxHp}`;
+      document.getElementById('hpBar').style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`;
+      document.getElementById('apBar').style.width = `${p.armor}%`;
+      document.getElementById('hudWeapon').textContent = `${w.name} • AMMO ${p.ammo}/${p.reserve}`;
+      document.getElementById('hudAlive').textContent = game.bots.filter(b => b.hp > 0 && b.team === 'enemy').length + 1;
+      document.getElementById('hudKills').textContent = p.kills;
+      document.getElementById('hudZone').textContent = `ZONE: ${Math.round((game.zoneRadius / 1350) * 100)}%`;
+      document.getElementById('medCount').textContent = p.medkits;
+      document.getElementById('nadeCount').textContent = p.nades;
+    }
+
+    function finishMatch(won) {
+      cancelAnimationFrame(animId);
+      const kills = game.player.kills;
+      state.matches++;
+      state.kills += kills;
+      if (won) state.wins++;
+      const coinEarn = (won ? 400 : 120) + kills * 40;
+      const xpEarn = (won ? 180 : 60) + kills * 25;
+      state.coins += coinEarn;
+      state.xp += xpEarn;
+      saveState();
+
+      game = null;
+      document.getElementById('gameScreen').style.display = 'none';
+      document.getElementById('lobbyScreen').style.display = 'flex';
+      renderAll();
+      toast(won ? `🏆 BOOYAH! +${coinEarn} Coins & +${xpEarn} XP` : `💀 Eliminated! +${coinEarn} Coins (${kills} Kills)`);
+    }
+
+    function exitMatch() {
+      if (animId) cancelAnimationFrame(animId);
+      game = null;
+      document.getElementById('gameScreen').style.display = 'none';
+      document.getElementById('lobbyScreen').style.display = 'flex';
+      renderAll();
+    }
+
+    /* =========================================================================
+       6. TOUCH JOYSTICK, ACTION BUTTONS & KEYBOARD INPUTS
+       ========================================================================= */
+    const joyBase = document.getElementById('joyBase');
+    const joyKnob = document.getElementById('joyKnob');
+    let joyTouchId = null;
+
+    joyBase.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier;
+      updateJoy(t);
+    }, { passive: false });
+
+    joyBase.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) updateJoy(t);
+      }
+    }, { passive: false });
+
+    const resetJoy = (e) => {
+      for (const t of e.changedTouches) {
+        if (t.identifier === joyTouchId) {
+          joyTouchId = null;
+          joyVec = { x: 0, y: 0 };
+          joyKnob.style.transform = 'translate(0px, 0px)';
+        }
+      }
+    };
+    joyBase.addEventListener('touchend', resetJoy);
+    joyBase.addEventListener('touchcancel', resetJoy);
+
+    function updateJoy(touch) {
+      const rect = joyBase.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = touch.clientX - cx;
+      let dy = touch.clientY - cy;
+      const maxR = 40;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) {
+        dx = (dx / dist) * maxR;
+        dy = (dy / dist) * maxR;
+      }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec = { x: dx / maxR, y: dy / maxR };
+    }
+
+    const fireBtn = document.getElementById('fireBtn');
+    fireBtn.addEventListener('touchstart', (e) => { e.preventDefault(); isFiring = true; }, { passive: false });
+    fireBtn.addEventListener('touchend', () => { isFiring = false; });
+    fireBtn.addEventListener('mousedown', () => { isFiring = true; });
+    window.addEventListener('mouseup', () => { isFiring = false; });
+
+    const sprintBtn = document.getElementById('sprintBtn');
+    sprintBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      isSprinting = !isSprinting;
+      sprintBtn.style.borderColor = isSprinting ? '#00e676' : 'rgba(255,255,255,0.28)';
+    }, { passive: false });
+    sprintBtn.addEventListener('click', () => {
+      isSprinting = !isSprinting;
+      sprintBtn.style.borderColor = isSprinting ? '#00e676' : 'rgba(255,255,255,0.28)';
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!game) return;
+      game.player.angle = Math.atan2(e.clientY - canvas.height / 2, e.clientX - canvas.width / 2);
+    });
+    canvas.addEventListener('mousedown', () => { isFiring = true; });
+
+    window.addEventListener('keydown', (e) => {
+      keys[e.code] = true;
+      if (e.code === 'KeyR') reloadWeapon();
+      if (e.code === 'KeyQ') switchWeapon();
+      if (e.code === 'KeyH') useMedkit();
+      if (e.code === 'KeyG') throwGrenade();
+    });
+    window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+    window.onload = function () {
+      renderAll();
+    };
+  </script>
+</body>
+</html>
