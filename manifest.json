@@ -1,0 +1,13 @@
+{
+  "background_color": "#080b12",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "FIRE ZONE: BATTLE ROYALE",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "FIRE ZONE",
+  "start_url": "/",
+  "theme_color": "#ff7b00",
+  "id": "https://bapimarndi83-alt.github.io/firezone/",
+  "description": "Fire Zone Battle Royale mobile game with lobby, shrinking zone, weapons, and diamond store."
+}
